@@ -1,0 +1,347 @@
+{
+  "name": "linkedin , stack over flow and github  full stack developers extractor",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is ghofrane. How can I assist you today?",
+        "options": {
+          "allowedOrigins": "*",
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -640,
+        -80
+      ],
+      "id": "346a4d91-d207-47e0-a7ab-f880699d71ec",
+      "name": "When chat message received",
+      "webhookId": "ce5cb274-e41f-4917-9944-5fe4bd43a505"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d07c9e4-9ab9-4a5d-bc98-eadac782c81b",
+              "name": "minimum pages",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "0165b30c-7031-4d08-b4fb-365763572f5a",
+              "name": "max pages",
+              "value": "100",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        -80
+      ],
+      "id": "3ff734d0-067b-46b1-94d5-5e8c140a03ce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "AIzaSyAz7bBKq9qGX7Ku3VVbUX5yR5Sm5IW0Y2Q"
+            },
+            {
+              "name": "cx",
+              "value": "=c71c0091e6ac34607"
+            },
+            {
+              "name": "q",
+              "value": "\\\"full-stack developer\\\" tunisia site:linkedin.com/in"
+            },
+            {
+              "name": "start",
+              "value": "={{ $runIndex == 0 ? $node[\"Edit Fields\"].json.currentStartIndex : $node[\"Pagination Check\"].json.startIndex }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        -80
+      ],
+      "id": "189af76a-8089-49d1-a6b6-062fa7f26b5a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the response data\nconst response = $json;\nconst items = response.items || [];\n\n// Track pagination info\nlet nextStartIndex = 0;\nif (response.queries && response.queries.nextPage && response.queries.nextPage[0]) {\n  nextStartIndex = response.queries.nextPage[0].startIndex;\n}\n\nconst hasMoreResults = nextStartIndex > 0;\n\n// Calculate if we should continue (Google only allows up to 100 results)\nconst maxSearchResults = 100;\n\n// Process the items and include pagination info in each item\nconst results = items.map((item, idx) => {\n  const titleParts = item.title.split(' - ');\n  return {\n    name: titleParts[0] || null,\n    title: titleParts.slice(1).join(' - ') || null,\n    link: item.link || null,\n    snippet: item.snippet || null,\n    image: item.pagemap?.cse_thumbnail?.[0]?.src || null,\n    startIndex: nextStartIndex,\n    hasMoreResults: hasMoreResults\n  };\n});\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -80
+      ],
+      "id": "f5717f36-fb7f-4551-b235-d7fe60a3dd23",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "AIzaSyAz7bBKq9qGX7Ku3VVbUX5yR5Sm5IW0Y2Q"
+            },
+            {
+              "name": "cx",
+              "value": "=c71c0091e6ac34607"
+            },
+            {
+              "name": "q",
+              "value": "full-stack developer tunisia site:github.com"
+            },
+            {
+              "name": "start",
+              "value": "={{ $runIndex == 0 ? $node[\"Edit Fields\"].json.currentStartIndex : $node[\"Pagination Check\"].json.startIndex }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "6cd18d2e-eb4c-49fd-bc0e-67031de857d4",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nconst items = response.items || [];\n\nlet nextStartIndex = 0;\nif (response.queries?.nextPage?.[0]) {\n  nextStartIndex = response.queries.nextPage[0].startIndex;\n}\n\nconst hasMoreResults = nextStartIndex > 0;\n\nconst results = items.map((item) => {\n  const titleParts = item.title.split(' - ');\n  return {\n    name: titleParts[0] || null,\n    title: titleParts.slice(1).join(' - ') || null,\n    link: item.link || null,\n    snippet: item.snippet || null,\n    image: item.pagemap?.cse_thumbnail?.[0]?.src || null,\n    startIndex: nextStartIndex,\n    hasMoreResults\n  };\n});\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        80
+      ],
+      "id": "e99f17a0-ffb0-4f60-9620-e89f9ea7185e",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "AIzaSyAz7bBKq9qGX7Ku3VVbUX5yR5Sm5IW0Y2Q"
+            },
+            {
+              "name": "cx",
+              "value": "=c71c0091e6ac34607"
+            },
+            {
+              "name": "q",
+              "value": "\\\"full-stack developer\\\" tunisia site:stackoverflow.com/users"
+            },
+            {
+              "name": "start",
+              "value": "={{ $runIndex == 0 ? $node[\"Edit Fields\"].json.currentStartIndex : $node[\"Pagination Check\"].json.startIndex }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        256
+      ],
+      "id": "d9082370-a79a-4427-896c-707ee113c10a",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// On récupère les résultats JSON de Google Search API\nconst results = $json.items;\n\nreturn results.map(item => {\n  return {\n    json: {\n      title: item.title || \"\",\n      link: item.link || \"\",\n      snippet: item.snippet || \"\",\n      displayLink: item.displayLink || \"\",\n      thumbnail: item.pagemap?.cse_thumbnail?.[0]?.src || null\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        256
+      ],
+      "id": "f8b417dd-ebe4-4b94-ba83-3bbb91135109",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        64
+      ],
+      "id": "e29a97b0-3189-42a8-9fcd-db49a44f5fea",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        48
+      ],
+      "id": "4f2a208e-e41c-4fbd-9ad4-7fb71ddc36fd",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5e4097c5-6a90-4778-afda-7dade87982ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "84eff7e194c3d1f34e2e3c00ad30a8975c3f40225ac3fc4b20c8fc414de09a3b"
+  },
+  "id": "lit1kFttpIn5ypr3",
+  "tags": []
+}
